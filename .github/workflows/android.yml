@@ -1,0 +1,72 @@
+name: Build Parent APK
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web files
+        run: npm run build:web
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Icons, colors and notification resources
+        run: |
+          find android-res/res -type f ! -name '*.png' ! -name '*.xml' -print -delete
+          cp -r android-res/res/* android/app/src/main/res/
+
+      - name: Android 13 notification permission
+        run: |
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          perm = '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+          if perm not in s:
+              s = s.replace("</manifest>", "    " + perm + "\n</manifest>")
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+
+      - name: Firebase (optional, for push when app is closed)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then echo "$GSJ" > android/app/google-services.json; echo "google-services.json added"; else echo "no firebase secret - local notifications only"; fi
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk tilawa-parent.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tilawa-parent-apk
+          path: tilawa-parent.apk
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: tilawa-parent.apk
