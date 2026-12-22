@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دخول ولي الأمر | تلاوة</title><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><meta name="theme-color" content="#182946">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="accounts.css"></head>
+<body class="pattern">
+<div class="app-topbar"><div class="app-brand"><img src="assets/logo.png" alt=""><b>تلاوة</b></div><span class="app-pill">👪 تطبيق ولي الأمر</span></div>
+<main class="acc"><div class="abox" id="box"><p class="lead">جارٍ التحميل…</p></div></main>
+<script src="config.js"></script><script src="dialog.js"></script><script src="accounts.js"></script><script src="icons.js"></script>
+<script>
+(function () {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const { esc, authErr, client } = window.TLA, box = document.getElementById("box"), $ = s => box.querySelector(s); let sb;
+  const out = async () => { await sb.auth.signOut(); login(); };
+  async function boot() { try { sb = await client(); const { data } = await sb.auth.getSession(); data.session ? enter(data.session.user) : login(); } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; } }
+  async function enter(u) {
+    const r = await sb.from("tl_parents").select("user_id").eq("user_id", u.id).maybeSingle();
+    if (r.data) return location.replace("parent.html");
+    box.innerHTML = '<h1>👪 هذا التطبيق لأولياء الأمور فقط</h1><p class="lead">هذا الحساب غير مسجّل كولي أمر. أنشئ حساب ولي أمر ببريد خاص أو سجّل الخروج.</p><a class="btn gold" id="mk" style="width:100%;text-align:center" href="register.html">إنشاء حساب ولي أمر</a><p class="alt"><a href="#" id="lo">تسجيل الخروج</a></p>';
+    $("#lo").onclick = e => { e.preventDefault(); out(); };
+    $("#mk").onclick = async e => { e.preventDefault(); try { await sb.auth.signOut(); } catch (_) {} location.href = "register.html"; };
+  }
+  function login(msg) {
+    box.innerHTML = `<h1>👪 تسجيل دخول ولي الأمر</h1><p class="lead">تابع مستوى أبنائك لحظة بلحظة</p><label class="f" for="e">البريد الإلكتروني</label><input id="e" type="email" dir="ltr" autocomplete="email"><label class="f" for="p">كلمة المرور</label><div class="pw"><input id="p" type="password" autocomplete="current-password">${window.TLA.eyeBtn("eye")}</div><div class="err" id="er">${esc(msg || "")}</div><button class="btn gold" id="go" style="width:100%;margin-top:8px">دخول</button><p class="alt"><a href="#" id="fg">نسيت كلمة المرور؟</a></p><p class="alt">ليس لديك حساب؟ <a href="register.html">أنشئ حسابًا جديدًا</a></p>`;
+    window.TLA.bindEye($("#eye"), $("#p"));
+    const go = async () => {
+      const er = $("#er"); er.className = "err"; er.textContent = ""; if (!$("#e").value.trim() || !$("#p").value) return er.textContent = "اكتب البريد وكلمة المرور";
+      $("#go").disabled = true; const { data, error } = await sb.auth.signInWithPassword({ email: $("#e").value.trim(), password: $("#p").value });
+      if (error) { er.textContent = authErr(error.message); $("#go").disabled = false; } else enter(data.user);
+    };
+    $("#go").onclick = go; $("#p").onkeydown = e => { if (e.key === "Enter") go(); };
+    $("#fg").onclick = async e => { e.preventDefault(); const em = $("#e").value.trim(), er = $("#er"); if (!/^\S+@\S+\.\S+$/.test(em)) { er.className = "err"; return er.textContent = "اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور»"; } const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.href }); er.className = error ? "err" : "err okm"; er.textContent = error ? authErr(error.message) : "أرسلنا رابط تغيير كلمة المرور إلى بريدك"; };
+  }
+  boot();
+})();
+</script><script src="tl-ui.js"></script></body></html>

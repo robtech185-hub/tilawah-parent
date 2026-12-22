@@ -1,0 +1,97 @@
+/* دردشة تلاوة — التصميم (يُحمّل بعد بقية ملفات التنسيق) */
+#pg:has(.chat-shell.wa){animation:none;transform:none}
+#pg .chat-shell.wa,.chat-shell.wa{direction:rtl;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.wa [hidden]{display:none!important}
+.wa svg{width:22px;height:22px;flex:none}
+
+/* ===== قائمة المحادثات ===== */
+.wa-home{display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,#eaf3ff,#f4f9ff 60%,#d9ebff);border-radius:22px;overflow:hidden;min-height:62vh}
+#pg .wa-banner,.wa-banner{margin:0;padding:0;line-height:0}
+.wa-banner img{display:block;width:100%;height:auto}
+.wa-list{display:flex;flex-direction:column;gap:14px;padding:0 10px}
+.wa-card{--rc:#0b5fe0;--rc2:#0a7bff;--rs:#d6e8ff;display:flex;align-items:stretch;gap:10px;width:100%;min-height:96px;padding:5px;border:1px solid #fff;border-radius:22px;background:#fff;box-shadow:0 8px 20px rgba(20,80,170,.16);font:inherit;text-align:right;cursor:pointer;transition:transform .15s}
+.wa-card:active{transform:scale(.98)}
+.wa-card.r-student{--rc:#168a2c;--rc2:#35b24a;--rs:#d8f5dc}
+.wa-card.r-parent{--rc:#b56a00;--rc2:#eaa21a;--rs:#ffefd1}
+.wa-av{position:relative;display:grid;place-items:center;align-self:center;flex:none;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--c1,#0a367a),var(--c2,#1d63dc));color:#fff;font:800 1.5rem Cairo,Tajawal,sans-serif;border:3px solid #fff;box-shadow:0 0 0 3px #a9d4ff,0 6px 14px rgba(10,60,140,.25);margin-inline-start:4px}
+.wa-card .wa-av,.wa-head .wa-av{background:linear-gradient(135deg,#0a47c2,#0a7bff)}
+.wa-card.r-student .wa-av,.wa-head .wa-av.r-student{background:linear-gradient(135deg,#0b6670,#16918f)}
+.wa-card.r-parent .wa-av,.wa-head .wa-av.r-parent{background:linear-gradient(135deg,#8a5200,#d18f12)}
+.wa-dot{position:absolute;bottom:-2px;right:-2px;width:17px;height:17px;border-radius:50%;background:#12d321;border:3px solid #fff}
+.wa-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.wa-info>b{font:800 1.06rem Cairo,Tajawal,sans-serif;color:#0b1650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-row{display:flex;align-items:center;gap:8px}
+.wa-role{display:inline-flex;align-items:center;gap:5px;padding:2px 14px;border-radius:99px;background:var(--rs);color:var(--rc);font:800 .82rem Tajawal,sans-serif}
+.wa .wa-role svg{width:17px;height:17px}
+.wa-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#25d366;color:#fff;font:800 .78rem/22px Tajawal,sans-serif;text-align:center}
+.wa-last{display:flex;align-items:center;gap:4px;color:#667781;font-size:.8rem;min-width:0}
+.wa-last span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-last time{font-size:.72rem;flex:none}
+.wa-last.new{color:#0b1650;font-weight:700}
+.wa-last.typing{color:#12a150;font-weight:700}
+.wa-side{display:grid;place-items:center;flex:none;width:62px;border-radius:17px;background:linear-gradient(160deg,var(--rc2),var(--rc));color:#fff;box-shadow:inset 0 2px 3px rgba(255,255,255,.35)}
+.wa .wa-side svg{width:40px;height:40px}
+.wa-empty{text-align:center;color:#51607a;padding:26px 16px;background:#fff;border-radius:18px;margin:0}
+.wa-foot{display:block;width:100%;height:auto;margin-top:auto;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}
+
+/* ===== المحادثة ===== */
+#pg .chat-shell.wa.open,.chat-shell.wa.open{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#efeae2;overflow:hidden}
+.wa-conv{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.wa-head{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:#075e54;color:#fff}
+.wa-head button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;flex:none}
+.wa-av.sm{width:42px;height:42px;font-size:1.05rem;border-width:0;box-shadow:none;margin:0}
+.wa-av.sm .wa-dot{width:13px;height:13px;border-width:2px;border-color:#075e54;bottom:0;right:0}
+.wa-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.wa-who b{font-size:1.02rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-who small{font-size:.76rem;color:#d5ede9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-search{display:flex;gap:6px;padding:6px 8px;background:#f0f2f5}
+#pg .wa-search input,.wa-search input{flex:1;min-width:0;margin:0;border:0;border-radius:99px;padding:8px 14px;font:inherit;background:#fff}
+.wa-search button{border:0;background:none;cursor:pointer;color:#54656f}
+.wa-thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#efeae2 radial-gradient(#d9d2c6 1px,transparent 1.5px) 0 0/22px 22px}
+.wa-msgs{display:flex;flex-direction:column;gap:2px;padding:8px 14px}
+.wa-day,.wa-new{align-self:center;margin:8px 0;padding:4px 12px;border-radius:9px;background:#fff;color:#54656f;font-size:.78rem;box-shadow:0 1px 1px #0002}
+.wa-new{align-self:stretch;text-align:center;background:#ffffffb8}
+.wa-m{position:relative;max-width:82%;padding:6px 10px 4px;border-radius:10px;background:#fff;color:#111b21;font-size:.96rem;line-height:1.6;box-shadow:0 1px 1px #0002;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s}
+.wa-m.me{align-self:flex-start;background:#d9fdd3}
+.wa-m.them{align-self:flex-end}
+.wa-m.tail{margin-top:7px}
+.wa-m.tail::before{content:"";position:absolute;top:0;width:8px;height:10px;background:inherit}
+.wa-m.me.tail{border-top-right-radius:0}.wa-m.me.tail::before{right:-7px;clip-path:polygon(0 0,100% 0,0 100%)}
+.wa-m.them.tail{border-top-left-radius:0}.wa-m.them.tail::before{left:-7px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.wa-m.flash{filter:brightness(.88)}
+.wa-txt{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.wa-txt a{color:#027eb5}
+.wa-m.gone .wa-txt{font-style:italic;color:#667781}
+.wa-meta{float:left;display:flex;align-items:center;gap:4px;margin:7px 10px -2px 0;margin-inline:10px 0;font-size:.68rem;line-height:1;color:#667781;white-space:nowrap}
+.wa-meta em{font-style:normal}
+.wa .tk{width:17px;height:12px;fill:none;stroke:#8696a0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wa .tk.read{stroke:#34b7f1}
+.wa-dd{position:absolute;top:0;left:0;display:none;place-items:center;width:28px;height:24px;border:0;background:linear-gradient(135deg,#fff 40%,#fff0);border-radius:10px 0 8px 0;color:#667781;cursor:pointer}
+.wa-m.me .wa-dd{background:linear-gradient(135deg,#d9fdd3 40%,#d9fdd300)}
+@media (hover:hover){.wa-m:hover .wa-dd,.wa-dd:focus-visible{display:grid}}
+.wa-quote{display:flex;flex-direction:column;min-width:0;padding:4px 9px;margin-bottom:3px;border-inline-start:4px solid #06a884;border-radius:7px;background:#0000000d;font-size:.82rem;line-height:1.5;cursor:pointer;text-align:right}
+.wa-quote b{color:#06806a;font-size:.8rem}
+.wa-quote>span{color:#54656f;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.wa-down{position:absolute;left:12px;bottom:76px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#54656f;box-shadow:0 2px 8px #0003;cursor:pointer}
+.wa-down b{position:absolute;top:-6px;right:-4px;min-width:20px;border-radius:99px;background:#25d366;color:#fff;font-size:.72rem;line-height:20px}
+.wa-context{display:flex;align-items:center;gap:8px;padding:8px 10px 0;background:#f0f2f5}
+.wa-context .wa-quote{flex:1;background:#fff;margin:0;cursor:default}
+.wa-context button{border:0;background:none;color:#54656f;cursor:pointer}
+.wa-emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));max-height:140px;overflow-y:auto;background:#f0f2f5;padding:6px}
+.wa-emojis button{border:0;background:none;font-size:1.45rem;padding:5px;cursor:pointer}
+.wa-compose{display:flex;align-items:flex-end;gap:7px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#f0f2f5}
+.wa-input{flex:1;min-width:0;display:flex;align-items:flex-end;background:#fff;border-radius:24px;padding:3px 6px;box-shadow:0 1px 2px #0002}
+.wa-emo{display:grid;place-items:center;width:38px;height:40px;border:0;background:none;color:#54656f;cursor:pointer}
+#pg .wa-input textarea,.wa-input textarea{flex:1;min-width:0;width:auto;margin:0;border:0;outline:0;border-radius:0;box-shadow:none;background:none;resize:none;height:40px;min-height:40px!important;max-height:120px;padding:7px 4px;font:inherit;line-height:1.6;color:#111b21}
+.wa-send{display:grid;place-items:center;flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#00a884;color:#fff;cursor:pointer}
+
+/* ===== قائمة الخيارات ===== */
+.chat-shell.wa .msg-sheet{position:absolute;inset:0;z-index:60;background:rgba(11,20,26,.45);display:flex;align-items:flex-end;justify-content:center}
+.chat-shell.wa .ms-box{width:100%;max-width:480px;max-height:90%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.chat-shell.wa .ms-prev{margin:2px 4px 6px;padding:8px 12px;border-radius:10px;background:#f0f2f5;color:#54656f;font-size:.86rem;overflow-wrap:anywhere}
+.chat-shell.wa .ms-info{display:flex;align-items:center;gap:6px;margin:0 8px 6px;color:#667781;font-size:.8rem}
+.chat-shell.wa .ms-box button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:13px 12px;font:700 .98rem Tajawal,sans-serif;color:#111b21;text-align:right;cursor:pointer;border-radius:10px}
+.chat-shell.wa .ms-box button:active{background:#f0f2f5}
+.chat-shell.wa .ms-box button.dng{color:#d93025}
+.chat-shell.wa .ms-box button.cnl{color:#667781;border-top:1px solid #eee;border-radius:0}
+@media (max-width:360px){.wa-side{width:48px}.wa .wa-side svg{width:30px;height:30px}.wa-av{width:52px;height:52px}}

@@ -1,0 +1,51 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حساب ولي أمر جديد | تلاوة</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><meta name="theme-color" content="#182946">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="accounts.css"></head>
+<body class="pattern">
+<div class="app-topbar"><div class="app-brand"><img src="assets/logo.png" alt=""><b>تلاوة</b></div><span class="app-pill">👪 حساب ولي أمر جديد</span></div>
+<main class="acc"><div class="abox" id="box"></div></main>
+<script src="config.js"></script><script src="dialog.js"></script><script src="accounts.js"></script><script src="icons.js"></script>
+<script>
+(function () {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const { COUNTRIES, esc, authErr, client } = window.TLA, box = document.getElementById("box"), words = s => s.trim().split(/\s+/).filter(Boolean);
+  const STEPS = [
+    { k: "name", q: "ما اسمك؟", h: "الاسم الأول واسم العائلة", type: "text", ph: "مثال: أحمد محمد علي", ok: v => words(v).length >= 2 || "اكتب اسمك الأول واسم العائلة على الأقل" },
+    { k: "wa", q: "ما رقم الواتساب؟", h: "اكتبه مع كود الدولة، مثال: 201012345678", type: "tel", ph: "201012345678", ok: v => v.replace(/\D/g, "").length >= 9 || "اكتب رقم واتساب صحيحًا" },
+    { k: "email", q: "ما بريدك الإلكتروني؟", h: "سنستخدمه لتسجيل الدخول", type: "email", ph: "name@email.com", ok: v => /^\S+@\S+\.\S+$/.test(v.trim()) || "اكتب بريدًا صحيحًا" },
+    { k: "pass", q: "اختر كلمة مرور", h: "6 أحرف على الأقل", type: "password", ph: "••••••••", ok: v => v.length >= 6 || "كلمة المرور يجب ألا تقل عن 6 أحرف" }
+  ];
+  let i = 0, D = {}, busy = false;
+  function field(s) {
+    if (s.type === "country") return `<select id="in"><option value="">— اختر —</option>${COUNTRIES.map(x => `<option${x === D.country ? " selected" : ""}>${x}</option>`).join("")}</select>`;
+    if (s.type === "password") return `<div class="pw"><input id="in" type="password" autocomplete="new-password" placeholder="${s.ph}" value="${esc(D[s.k] || "")}">${window.TLA.eyeBtn("eye")}</div>`;
+        return `<input id="in" type="${s.type}" placeholder="${s.ph}" value="${esc(D[s.k] || "")}" ${s.type === "email" || s.type === "tel" ? 'dir="ltr"' : ""}>`;
+  }
+  function step() {
+    const s = STEPS[i], last = i === STEPS.length - 1;
+    box.innerHTML = `<div class="bar"><i style="width:${Math.round((i + 1) / STEPS.length * 100)}%"></i></div><div class="cnt">الخطوة ${i + 1} من ${STEPS.length} — حساب ولي أمر</div><h2 class="q">${s.q}</h2><p class="qh">${s.h}</p>${field(s)}<div class="err" id="er" role="alert"></div><div class="nav2"><button class="btn line" id="bk">رجوع</button><button class="btn gold" id="nx">${last ? "✅ إنشاء الحساب" : "التالي"}</button></div>`;
+    const inp = box.querySelector("#in"); if (inp) inp.focus();
+    const eye = box.querySelector("#eye"); if (eye && inp) window.TLA.bindEye(eye, inp);
+    box.querySelector("#bk").onclick = () => { if (!i) return location.href = "account.html"; if (inp) D[s.k] = inp.value; i--; step(); };
+    const go = () => next(s, last, inp); box.querySelector("#nx").onclick = go; if (inp) inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  }
+  function next(s, last, inp) {
+    if (busy) return; if (inp) D[s.k] = inp.value;
+    if (s.ok) { const r = s.ok(D[s.k]); if (typeof r === "string") return box.querySelector("#er").textContent = r; }
+    if (!last) { i++; return step(); } submit();
+  }
+  async function submit() {
+    busy = true; const nx = box.querySelector("#nx"), er = box.querySelector("#er"); nx.disabled = true; er.className = "err okm"; er.textContent = "جارٍ إنشاء حسابك…";
+    try {
+      const sb = await client(), { data, error } = await sb.auth.signUp({ email: D.email.trim(), password: D.pass, options: { data: { tl_role: "parent", full_name: D.name.trim(), whatsapp: (D.wa || "").replace(/[^\d+]/g, "") } } });
+      if (error) throw new Error(authErr(error.message));
+      if (data.user && data.user.identities && !data.user.identities.length) throw new Error(authErr("already registered"));
+      let ses = data.session;
+      if (!ses) { const l = await sb.auth.signInWithPassword({ email: D.email.trim(), password: D.pass }); if (l.error) throw new Error(authErr(l.error.message)); ses = l.data && l.data.session; }
+      if (!ses) throw new Error("تم إنشاء الحساب لكن تعذّر الدخول تلقائيًا. ارجع لصفحة الدخول واكتب بريدك وكلمة مرورك.");
+      box.innerHTML = `<h1>🎉 تم إنشاء حسابك</h1><p class="lead">أهلًا بك في تلاوة! بدأت <b>تجربتك المجانية 3 أيام</b> بكامل المزايا. جارٍ فتح تطبيقك…</p>`;
+      setTimeout(() => { location.href = "parent.html"; }, 700);
+    } catch (e) { er.className = "err"; er.textContent = e.message; nx.disabled = false; busy = false; }
+  }
+  step();
+})();
+</script><script src="tl-ui.js"></script></body></html>

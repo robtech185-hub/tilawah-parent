@@ -1,0 +1,350 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>تطبيق ولي الأمر | تلاوة</title><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><meta name="theme-color" content="#182946">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="accounts.css"><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="pay.css"><link rel="stylesheet" href="parent-ui.css"><link rel="stylesheet" href="child-file.css"><link rel="stylesheet" href="nextlesson.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="access.css"></head>
+<body class="portal"><div id="app"><div class="tl-splash"><div class="tl-halo"><img src="assets/logo.png" alt="تلاوة"></div><b>تطبيق ولي الأمر — تلاوة</b><small>جارٍ تجهيز بيانات أبنائك…</small></div></div>
+<script src="config.js"></script><script src="dialog.js"></script><script src="accounts.js"></script><script src="tz.js"></script><script src="icons.js"></script><script src="notifications.js"></script><script src="cert.js"></script><script src="card.js"></script><script src="rating.js"></script><script src="access.js"></script><script src="chat.js"></script><script src="portal.js"></script><script src="nextlesson.js"></script><script src="child-file.js"></script>
+<script>
+(function () {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const { start, userCard, memberCard, chat, payKashier, plansHtml, bindPlans, hasSub, q, esc, fdate, $ } = Portal, T = window.TLA;
+  const NX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const LV_P = { "مبتدئ": 25, "متوسط": 50, "متقدم": 75, "ممتاز": 100 };
+  const LV_C = { "مبتدئ": "#ef4444", "متوسط": "#f59e0b", "متقدم": "#2563eb", "ممتاز": "#16a34a" };
+  const soft = async p => { try { const r = await p; return r.error ? [] : (r.data || []); } catch (_) { return []; } };
+  const empty = (ic, t, s) => `<div class="hs-empty"><em>${ic}</em><b>${t}</b>${s ? `<small>${s}</small>` : ""}</div>`;
+  const toast = (t, b) => { let x = document.getElementById("tlToast"); if (!x) { x = document.createElement("div"); x.id = "tlToast"; x.className = "tl-toast"; document.body.appendChild(x); } x.innerHTML = `<strong>${esc(t)}</strong>${b ? `<span>${esc(b)}</span>` : ""}`; x.classList.add("show"); clearTimeout(x._tm); x._tm = setTimeout(() => x.classList.remove("show"), 2800); };
+  const av = (p, cls = "rv-av") => `<div class="${cls}">${p && p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(T.initials(p && p.full_name))}</div>`;
+  let PTZ = TZ.device();
+  const dayKey = d => TZ.dayKey(d, PTZ);
+  const dayLabel = d => TZ.fmtDay(d, PTZ);
+  const timeLabel = d => TZ.fmtTime(d, PTZ);
+  const NL = window.TilawaNext;
+  /* GR-START — بانرات «التطوير والتحفيز» (ولي الأمر) */
+  const GR = (() => {
+    const lg = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    const heart = (x, y, s, f, o) => `<path transform="translate(${x} ${y}) scale(${s / 10})" d="M0 6C-10 -2 -8 -10 -3 -9C-1 -8.5 0 -7 0 -6C0 -7 1 -8.5 3 -9C8 -10 10 -2 0 6Z" fill="${f}"${o ? ` opacity="${o}"` : ""}/>`;
+    const laurel = p => {
+      const one = [[27, 83, -30], [23.5, 72, -14], [23, 61, 2], [26, 50, 18], [32, 41, 34]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="3.8" ry="8.2" transform="rotate(${r} ${x} ${y})"/>`).join("");
+      return `<g fill="url(#${p}g)">${one}<g transform="translate(120 0) scale(-1 1)">${one}</g></g>`;
+    };
+    const medal = (p, ra, rb, d1, d2, inner) => `<svg viewBox="0 0 120 120" aria-hidden="true"><defs>${lg(p + "r", ra, rb)}<radialGradient id="${p}d" cx=".5" cy=".36" r=".72"><stop offset="0" stop-color="${d1}"/><stop offset="1" stop-color="${d2}"/></radialGradient>${lg(p + "g", "#ffe58a", "#e39b10")}${lg(p + "c", "#fff3c4", "#f0a416")}</defs><circle cx="60" cy="60" r="58" fill="url(#${p}r)"/><circle cx="60" cy="60" r="50" fill="url(#${p}d)"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/><path d="M20 47A44 44 0 0 1 100 47" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3" stroke-linecap="round"/>${inner}</svg>`;
+    const trophy = medal("gh", "#7cc2ff", "#1b4fd1", "#2f6fe6", "#0b2a8f", laurel("gh") +
+      `<g transform="translate(60 62) scale(1.1) translate(-60 -62)"><path d="M43 33H77V47C77 59 70 66 60 66S43 59 43 47Z" fill="url(#ghg)"/><path d="M43 37H36C33 37 32 38.5 32 40.5 32 48 37 53 45 54M77 37H84C87 37 88 38.5 88 40.5 88 48 83 53 75 54" fill="none" stroke="url(#ghg)" stroke-width="3.4" stroke-linecap="round"/><path d="M56 66h8v9h-8z" fill="url(#ghg)"/><path d="M47 75h26l2 6H45z" fill="url(#ghg)"/><rect x="42" y="81" width="36" height="7" rx="2.5" fill="url(#ghc)"/><path d="M60 38l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z" fill="#fff3b8"/><path d="M47 36v12c0 5 2 8 5 10" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`);
+    const pride = medal("gp", "#b08cff", "#4a1d9c", "#7a45e0", "#35107f",
+      `<g transform="rotate(-12 60 62)"><rect x="31" y="44" width="58" height="39" rx="5" fill="#fbf3e4"/><path d="M31 49l29 20 29-20" fill="none" stroke="#dcc9a6" stroke-width="2.2" stroke-linejoin="round"/><rect x="31" y="44" width="58" height="39" rx="5" fill="none" stroke="#e7d7b8"/></g>${heart(60, 64, 17, "#ec3a50")}${heart(88, 37, 16, "#ef4458")}${heart(99, 53, 10, "#e53048")}${heart(76, 29, 9, "#f0596b")}`);
+    const cert = medal("gc", "#ffe27a", "#c98a10", "#1f8a4c", "#0a4727", laurel("gc") +
+      `<g transform="rotate(-8 60 58)"><rect x="35" y="36" width="50" height="38" rx="3" fill="#fbf1d4" stroke="#e9b94a" stroke-width="2"/><path d="M42 46h30M42 53h26M42 60h14" stroke="#d6c08a" stroke-width="3" stroke-linecap="round"/></g><path d="M68 78l-4 15 8-4 6 5 2-15z" fill="#e23b3b"/><circle cx="74" cy="72" r="10" fill="url(#gcc)" stroke="#f9d56a"/><circle cx="74" cy="72" r="6.5" fill="none" stroke="#fff" stroke-opacity=".65"/>`);
+    const decoHero = `<svg viewBox="0 0 120 80" aria-hidden="true"><defs>${lg("dh", "#8ad0ff", "#3f8cf0")}</defs><g fill="url(#dh)" opacity=".75"><rect x="14" y="48" width="13" height="30" rx="2"/><rect x="34" y="38" width="13" height="40" rx="2"/><rect x="54" y="26" width="13" height="52" rx="2"/><rect x="74" y="12" width="13" height="66" rx="2"/></g><path d="M6 46C34 40 52 26 84 8" fill="none" stroke="#4d9bf5" stroke-width="3.2" stroke-linecap="round" opacity=".8"/><path d="M76 6l12 1-4 11z" fill="#4d9bf5" opacity=".85"/></svg>`;
+    const decoPride = `<svg viewBox="0 0 120 80" aria-hidden="true">${heart(40, 44, 38, "#b896f2", .75)}${heart(84, 22, 24, "#c9aef7", .8)}</svg>`;
+    const decoCert = `<svg viewBox="0 0 120 80" aria-hidden="true"><g opacity=".5"><rect x="14" y="10" width="78" height="56" rx="5" fill="#fff" stroke="#9fd8b0" stroke-width="2" transform="rotate(-8 50 40)"/><path d="M28 28h44M28 38h38M28 48h20" stroke="#a9dcb8" stroke-width="4" stroke-linecap="round" transform="rotate(-8 50 40)"/><circle cx="82" cy="58" r="13" fill="#f6d36a"/><path d="M76 68l-4 12 9-5 8 5-3-13z" fill="#ee7b6b"/></g></svg>`;
+    const chev = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>`;
+    const icoCard = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>`;
+    const icoOk = `<svg viewBox="0 0 24 24" aria-hidden="true" class="gr-ok"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.5 12.4l3 3 6-6.4" stroke="#fff" fill="none"/></svg>`;
+    const card = (cls, go, art, deco, title, pill, desc) => `<button type="button" class="gr-card ${cls}" data-go="${go}"><span class="gr-medal">${art}</span><span class="gr-info"><b class="gr-t">${title}</b><span class="gr-pill">${pill}</span>${desc ? `<small class="gr-d">${desc}</small>` : ""}</span><span class="gr-deco" aria-hidden="true">${deco}</span><i class="gr-chev">${chev}</i></button>`;
+    const banners = () => `<div class="gr-wrap">${card("hero", "#pform", trophy, decoHero, "التطوير والتحفيز", "مكافآت وتقدير لجهودك في التعلم", "")}${card("pride", "#pform", pride, decoPride, "رسائل الفخر", icoCard + "<span>5 جنيه عبر كاشير</span>", "رسالة تشجيع رسمية تصل فورًا إلى تطبيق ابنك.")}${card("cert", "#pcerts", cert, decoCert, "شهادات التقدير", icoOk + "<span>يصدرها المعلم</span>", "تظهر هنا وفي تطبيق الطالب.")}</div>`;
+    return { banners };
+  })();
+  /* GR-END */
+  const ago = d => { if (!d) return "—"; const x = /^\d{4}-\d{2}-\d{2}$/.test(String(d)) ? new Date(d + "T00:00:00") : new Date(d), k = Math.floor((Date.now() - x.getTime()) / 864e5); return k <= 0 ? "اليوم" : k === 1 ? "أمس" : k < 30 ? `قبل ${k} يوم` : x.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); };
+  const daysLeft = me => me.subscription_ends_at ? Math.ceil((new Date(me.subscription_ends_at).getTime() - Date.now()) / 864e5) : 0;
+
+  const sheet = (title, html, bind) => {
+    const d = document.createElement("dialog"); d.className = "tsheet";
+    d.innerHTML = `<div class="ts-h"><b>${title}</b><button type="button" class="nx" data-x aria-label="إغلاق">${NX}</button></div><div class="ts-b">${html}</div>`;
+    document.body.appendChild(d); d.showModal();
+    d.querySelector("[data-x]").onclick = () => d.close(); d.addEventListener("close", () => d.remove());
+    if (bind) bind(d, () => d.close()); return d;
+  };
+  const kids = async c => {
+    const l = await soft(c.sb.from("tl_parent_links").select("student_id").eq("parent_id", c.uid)), ids = l.map(x => x.student_id);
+    return ids.length ? soft(c.sb.from("tl_students").select("*").in("user_id", ids)) : [];
+  };
+  /* ملخص سريع لكل ابن في استعلامات مجمّعة */
+  async function summary(c, ks) {
+    const ids = ks.map(k => k.user_id); if (!ids.length) return { rp: [], ls: [], ex: [], by: {} };
+    const [rp, ls, ex] = await Promise.all([
+      soft(c.sb.from("tl_reports").select("student_id,level,report_date,task").in("student_id", ids).order("report_date", { ascending: false }).limit(600)),
+      soft(c.sb.from("tl_lessons").select("*").in("student_id", ids).gte("starts_at", new Date(Date.now() - 36e5).toISOString()).order("starts_at").limit(40)),
+      soft(c.sb.from("tl_exam_results").select("student_id,score,total").in("student_id", ids).limit(400))
+    ]);
+    const by = {};
+    ks.forEach(k => {
+      const r = rp.filter(x => x.student_id === k.user_id), e = ex.filter(x => x.student_id === k.user_id && +x.total > 0), l = ls.filter(x => x.student_id === k.user_id);
+      by[k.user_id] = { n: r.length, last: r[0], avg: r.length ? Math.round(r.reduce((a, x) => a + (LV_P[x.level] || 0), 0) / r.length) : null, exAvg: e.length ? Math.round(e.reduce((a, x) => a + x.score / x.total * 100, 0) / e.length) : null, next: l[0] };
+    });
+    return { rp, ls, ex, by };
+  }
+  const openChild = (c, sid, name, tab) => ChildFile.open({ c, sid, name, tab, onChat: tid => c.openChat(tid), onPride: () => { c.prideFor = sid; c.go(3); } });
+
+  /* ===== ربط ابن ===== */
+  function linkSheet(c, done) {
+    sheet("🔗 ربط ابن بحسابك", `<p class="mut" style="margin:8px 2px">اكتب بريد الطالب وكلمة مروره من حسابه في تطبيق الطالب ليظهر مستواه ونتائجه عندك.</p><label class="f">بريد الطالب</label><input id="le" type="email" dir="ltr" autocomplete="off"><label class="f">كلمة مرور الطالب</label><input id="lp" type="password" dir="ltr" autocomplete="off"><div class="rv-msg" id="lr"></div><button type="button" class="rv-go" id="lb">ربط الطالب</button>`, (d, close) => {
+      d.querySelector("#lb").onclick = async e => {
+        const msg = d.querySelector("#lr"), em = d.querySelector("#le").value.trim(), pw = d.querySelector("#lp").value;
+        if (!em || !pw) { msg.className = "rv-msg bad"; msg.textContent = "اكتب البريد وكلمة المرور"; return; }
+        e.currentTarget.disabled = true; msg.className = "rv-msg"; msg.textContent = "جارٍ الربط…";
+        const { data, error } = await c.sb.functions.invoke("link-student", { body: { email: em, password: pw } });
+        if (data && data.ok) { close(); toast("تم الربط بنجاح", data.name); if (done) done(); }
+        else { msg.className = "rv-msg bad"; msg.textContent = (data && data.error) || (error && error.message) || "تعذّر الربط"; e.target.disabled = false; }
+      };
+    });
+  }
+
+  /* ===== حسابي والاشتراك ===== */
+  function accountSheet(c) {
+    const m = c.me, left = daysLeft(m);
+    sheet("👤 حسابي والاشتراك", `
+      <div class="pk-sub ${left <= 3 ? "warn" : ""}"><em>${left <= 3 ? "⏳" : "✅"}</em><div><b>${left > 0 ? `اشتراكك سارٍ — متبقٍ ${left} يوم` : "انتهى اشتراكك"}</b><small>ينتهي في ${m.subscription_ends_at ? fdate(m.subscription_ends_at) : "—"}</small></div></div>
+      <h4 class="sf-h" style="margin-top:14px">💳 تجديد أو تمديد الاشتراك</h4>${plansHtml("💳 دفع عبر كاشير")}<div class="err" id="subErr"></div>
+      <h4 class="sf-h">⚙️ بياناتي</h4>
+      <label class="f">الاسم</label><input id="aN" value="${esc(m.full_name)}"><label class="f">واتساب</label><input id="aW" dir="ltr" value="${esc(m.whatsapp || "")}">
+      <button type="button" class="rv-go" id="aS">حفظ التعديلات</button><div class="rv-msg" id="aM"></div>
+      <button type="button" class="pk-out" id="aO">تسجيل الخروج</button>`, d => {
+      bindPlans(d, c, d.querySelector("#subErr"));
+      d.querySelector("#aS").onclick = async e => {
+        const msg = d.querySelector("#aM"), row = { full_name: d.querySelector("#aN").value.trim(), whatsapp: d.querySelector("#aW").value.replace(/[^\d+]/g, "") };
+        if (!row.full_name) { msg.className = "rv-msg bad"; msg.textContent = "الاسم مطلوب"; return; }
+        e.currentTarget.disabled = true; const r = await c.sb.from("tl_parents").update(row).eq("user_id", c.uid);
+        if (r.error) { msg.className = "rv-msg bad"; msg.textContent = T.authErr(r.error.message); } else { Object.assign(c.me, row); msg.className = "rv-msg ok"; msg.textContent = "تم الحفظ ✅"; }
+        e.target.disabled = false;
+      };
+      d.querySelector("#aO").onclick = () => { d.close(); document.getElementById("out").click(); };
+    });
+  }
+
+  /* ===== بطاقة ابن ===== */
+  const kidCard = (k, s) => {
+    const b = s.by[k.user_id] || {}, lv = b.last ? b.last.level : k.level, col = LV_C[lv] || "#64748b";
+    return `<article class="pk">
+      <div class="pk-h" data-file="${esc(k.user_id)}">${av(k)}<div class="pk-t"><b>${esc(k.full_name)}</b><small>${esc([k.country, lv].filter(Boolean).join(" • "))}</small></div>${lv ? `<span class="pk-lv" style="--c:${col}">${esc(lv)}</span>` : ""}</div>
+      <div class="pk-m"><div><b>${b.n || 0}</b><small>تسميعة</small></div><div><b>${b.avg === null || b.avg === undefined ? "—" : b.avg + "%"}</b><small>متوسط المستوى</small></div><div><b>${b.exAvg === null || b.exAvg === undefined ? "—" : b.exAvg + "%"}</b><small>الاختبارات</small></div></div>
+      ${b.avg !== null && b.avg !== undefined ? `<div class="pk-bar"><i style="width:${b.avg}%"></i></div>` : ""}
+      <div class="pk-l"><span>📓 ${b.last ? `${esc(b.last.task || "تسميعة")} — ${ago(b.last.report_date)}` : "لا تسميعات بعد"}</span>${b.next ? `<span>🎥 ${dayLabel(b.next.starts_at)} ${timeLabel(b.next.starts_at)}</span>` : ""}</div>
+      <div class="pk-a"><button type="button" class="pk-go" data-file="${esc(k.user_id)}">📂 ملف ${esc((k.full_name || "").split(" ")[0])}</button><button type="button" class="pk-sec" data-tab="rp" data-kid="${esc(k.user_id)}">📓 الكراسة</button></div>
+    </article>`;
+  };
+  const bindKids = (pg, c, ks) => {
+    const nm = id => (ks.find(k => k.user_id === id) || {}).full_name || "الابن";
+    pg.querySelectorAll("[data-file]").forEach(b => b.onclick = () => openChild(c, b.dataset.file, nm(b.dataset.file)));
+    pg.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => openChild(c, b.dataset.kid, nm(b.dataset.kid), b.dataset.tab));
+  };
+
+  /* ===== التقويم والباقات ===== */
+  const ICO_LESSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg>', ICO_EXAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17.5" rx="2.2"/><path d="M9 3.5h6v3H9z"/><path d="M8.5 12.5l1.8 1.8 3.2-3.4M8.5 17h7"/></svg>';
+  const pkStat = (pk, ls) => { const mine = ls.filter(l => String(l.package_id) === String(pk.id)), now = Date.now(), done = mine.filter(l => new Date(l.starts_at).getTime() + (l.duration_min || 30) * 6e4 < now).length, total = Math.max(+pk.total_sessions || 0, 1), d = Math.min(done, total), pd = Math.round(d / total * 100); return { total, done: d, sched: mine.length - done, left: total - d, pd, ps: Math.min(100 - pd, Math.round((mine.length - done) / total * 100)) }; };
+  const pkCard = (pk, ls, who) => { const s = pkStat(pk, ls); return `<article class="pkg${s.left === 0 ? " fin" : ""}"><div class="pkg-h"><div><b>${esc(pk.title)}</b><small>${esc(who)}</small></div></div><div class="pkg-bar" role="progressbar" aria-valuenow="${s.pd}" aria-valuemin="0" aria-valuemax="100"><i class="d" style="width:${s.pd}%"></i><i class="s" style="width:${s.ps}%"></i></div><div class="pkg-n"><span><b>${s.done}</b> انتهت</span><span><b>${s.left}</b> متبقية</span>${s.sched > 0 ? `<span><b>${s.sched}</b> مجدولة</span>` : ""}<em>${s.done}/${s.total}</em></div></article>`; };
+  async function loadPk(c, ids) {
+    if (!ids.length) return { pks: [], pkl: [], tn: {} };
+    const [pks, pkl] = await Promise.all([soft(c.sb.from("tl_packages").select("*").in("student_id", ids).order("created_at", { ascending: false }).limit(60)), soft(c.sb.from("tl_lessons").select("package_id,starts_at,duration_min").in("student_id", ids).not("package_id", "is", null))]);
+    const tids = [...new Set(pks.map(p => p.teacher_id))], ts = tids.length ? await soft(c.sb.from("tl_teachers").select("user_id,full_name").in("user_id", tids)) : [];
+    return { pks, pkl, tn: Object.fromEntries(ts.map(t => [t.user_id, t.full_name])) };
+  }
+  const pkList = (d, nmk) => d.pks.map(p => pkCard(p, d.pkl, (nmk[p.student_id] || "") + (d.tn[p.teacher_id] ? " • " + d.tn[p.teacher_id] : ""))).join("");
+  const lessonNote = `${NL.ic.users} يدخل ابنك الفصل من تطبيق الطالب`;
+  async function calView(box, c, ids, nmk) {
+    const MN = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"], WD = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], P2 = n => String(n).padStart(2, "0");
+    const nowK = dayKey(Date.now()), [ny, nmo] = nowK.split("-").map(Number), cm = c.calMP = c.calMP || { y: ny, m: nmo - 1 };
+    const from = new Date(Date.UTC(cm.y, cm.m, 1) - 864e5).toISOString(), to = new Date(Date.UTC(cm.y, cm.m + 1, 1) + 864e5).toISOString();
+    const [ls, ex, rs] = await Promise.all([
+      soft(c.sb.from("tl_lessons").select("*").in("student_id", ids).gte("starts_at", from).lt("starts_at", to).order("starts_at")),
+      soft(c.sb.from("tl_exams").select("id,title,student_id,starts_at,duration_min").in("student_id", ids).not("starts_at", "is", null).gte("starts_at", from).lt("starts_at", to).order("starts_at")),
+      soft(c.sb.from("tl_exam_results").select("exam_id,student_id,score,total").in("student_id", ids))]);
+    const evs = [...ls.map(l => ({ kind: "lesson", at: l.starts_at, l })), ...ex.map(e => ({ kind: "exam", at: e.starts_at, e, r: rs.find(r => String(r.exam_id) === String(e.id) && r.student_id === e.student_id) }))].sort((a, b) => new Date(a.at) - new Date(b.at));
+    const ev = {}; evs.forEach(x => { const k = dayKey(x.at); (ev[k] = ev[k] || { l: [], e: [] })[x.kind === "exam" ? "e" : "l"].push(x); });
+    const dim = new Date(Date.UTC(cm.y, cm.m + 1, 0)).getUTCDate(), lead = (new Date(Date.UTC(cm.y, cm.m, 1)).getUTCDay() + 1) % 7, pre = cm.y + "-" + P2(cm.m + 1) + "-", key = d => pre + P2(d);
+    let sel = c.calSelP && c.calSelP.startsWith(pre) ? c.calSelP : (nowK.startsWith(pre) ? nowK : key(1));
+    const card = x => { if (x.kind === "lesson") { const l = x.l; return NL.card(l, { who: nmk[l.student_id] || "", when: dayLabel(l.starts_at) + " " + timeLabel(l.starts_at), join: false, note: lessonNote, cls: new Date(l.starts_at).getTime() + (l.duration_min || 30) * 6e4 < Date.now() ? "past" : "" }); }
+      const e = x.e, past = new Date(e.starts_at).getTime() + (e.duration_min || 20) * 6e4 < Date.now(); return `<div class="ex"><div class="ex-ic pkg-xi">${ICO_EXAM}</div><div class="ex-b"><b>${esc(e.title)}</b><small>${esc(nmk[e.student_id] || "")} • ${timeLabel(e.starts_at)} • ${e.duration_min || 20} دقيقة</small></div>${x.r ? `<span class="ex-sc">${x.r.score}<i>/${x.r.total}</i></span>` : `<span class="pk-st ${past ? "no" : "wait"}">${past ? "لم يُحل" : "قادم"}</span>`}</div>`; };
+    const paint = () => {
+      const grid = ["س", "ح", "ن", "ث", "ر", "خ", "ج"].map(x => `<span class="cal-w">${x}</span>`).join("") + '<i class="cal-e"></i>'.repeat(lead) + Array.from({ length: dim }, (_, i) => { const d = i + 1, k = key(d), a = ev[k] || { l: [], e: [] }; return `<button type="button" class="cal-d${k === nowK ? " today" : ""}${k === sel ? " on" : ""}" data-k="${k}" aria-label="${d} ${MN[cm.m]}"><b>${d}</b><span class="cal-ic">${a.l.length ? `<em class="l">${ICO_LESSON}${a.l.length > 1 ? `<sup>${a.l.length}</sup>` : ""}</em>` : ""}${a.e.length ? `<em class="x">${ICO_EXAM}${a.e.length > 1 ? `<sup>${a.e.length}</sup>` : ""}</em>` : ""}</span></button>`; }).join("");
+      const A = ev[sel] || { l: [], e: [] }, sd = +sel.slice(8), wd = new Date(Date.UTC(cm.y, cm.m, sd)).getUTCDay(), day = [...A.l, ...A.e].sort((a, b) => new Date(a.at) - new Date(b.at));
+      box.innerHTML = `<section class="cal"><div class="cal-h"><button type="button" data-nv="-1" aria-label="الشهر السابق">›</button><b>${MN[cm.m]} ${cm.y}</b><button type="button" data-nv="1" aria-label="الشهر التالي">‹</button><button type="button" class="cal-t" data-today>اليوم</button></div><div class="cal-g">${grid}</div><div class="cal-lg"><span class="l">${ICO_LESSON}حصة</span><span class="x">${ICO_EXAM}اختبار</span></div></section><h4 class="sc-day">${WD[wd]} ${sd} ${MN[cm.m]}</h4>${day.length ? day.map(card).join("") : empty(NL.ic.cal, "لا شيء في هذا اليوم", "يوم فارغ")}`;
+      box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sel = c.calSelP = b.dataset.k; paint(); });
+      box.querySelectorAll("[data-nv]").forEach(b => b.onclick = () => { let m = cm.m + +b.dataset.nv, y = cm.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } c.calMP = { y, m }; c.calSelP = null; calView(box, c, ids, nmk); });
+      box.querySelector("[data-today]").onclick = () => { c.calMP = { y: ny, m: nmo - 1 }; c.calSelP = nowK; calView(box, c, ids, nmk); };
+    };
+    paint();
+  }
+
+  start({ role: "parent", table: "tl_parents", requireSub: true, tabs: [
+    /* ---------------- الرئيسية ---------------- */
+    { icon: "🏠", label: "الرئيسية", render: async (pg, c) => { PTZ = TZ.of(c.me.country); window.__PTZ = PTZ;
+      const ks = await kids(c), s = await summary(c, ks), m = c.me, left = daysLeft(m);
+      c.avatarClick = () => accountSheet(c);
+      const wk = s.rp.filter(x => Date.now() - new Date(x.report_date + "T00:00:00").getTime() < 7 * 864e5).length;
+      const uc = userCard({ id: c.uid, role: "parent", name: m.full_name, phone: m.whatsapp, email: m.email, photo: m.photo, editablePhoto: true,
+        onPhoto: async f => { try { const p = c.uid + "/a.jpg", b = await Portal.shrink(f, 600); await q(c.sb.storage.from("tl-avatars").upload(p, b, { upsert: true, contentType: "image/jpeg" })); const u = c.sb.storage.from("tl-avatars").getPublicUrl(p).data.publicUrl + "?t=" + Date.now(); await q(c.sb.rpc("tl_set_photo", { p_url: u })); c.me.photo = u; const a = document.getElementById("phAv"); if (a) a.innerHTML = `<img src="${esc(u)}" alt="">`; c.go(0); } catch (x) { TLUI.error(x); } },
+        chips: [`🎓 ${ks.length} ${ks.length === 1 ? "ابن" : "أبناء"}`, `✅ حتى ${fdate(m.subscription_ends_at)}`] });
+      const nmk = Object.fromEntries(ks.map(k => [k.user_id, k.full_name]));
+      const lessons = s.ls.slice(0, 6), pkd = await loadPk(c, ks.map(k => k.user_id)), pkOpen = pkd.pks.filter(p => pkStat(p, pkd.pkl).left > 0);
+      const pc = l => NL.card(l, { who: nmk[l.student_id] || "", when: dayLabel(l.starts_at) + " " + timeLabel(l.starts_at), join: false, note: `${NL.ic.users} يدخل ابنك الفصل من تطبيق الطالب${l.meeting_url ? ` <a class="pk-join" href="#" data-url="${esc(l.meeting_url)}">انضمام</a>` : ""}` });
+      pg.innerHTML = uc.html +
+        (left <= 3 ? `<button type="button" class="pk-warn" id="goSub"><em>⏳</em><span><b>${left > 0 ? `ينتهي اشتراكك خلال ${left} ${left === 1 ? "يوم" : "أيام"}` : "ينتهي اشتراكك اليوم"}</b><small>جدّد الآن حتى لا تتوقف المتابعة</small></span><i>‹</i></button>` : "") + `
+        <div class="stats-row">
+          <div class="st-box t1"><span class="st-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14a5.5 5.5 0 0 1 5.5 5.5"/></svg></span><b>${ks.length}</b><small>أبنائي</small></div>
+          <div class="st-box t2"><span class="st-ic"><svg viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.500-2.500H4zM20 5h-6a3 3 0 0 0-3 3"/></svg></span><b>${wk}</b><small>تسميعات الأسبوع</small></div>
+          <div class="st-box t3"><span class="st-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b>${s.ls.length}</b><small>حصص قادمة</small></div>
+        </div>
+        <div class="pk-sech"><h3 class="sec">${NL.ic.users} أبنائي</h3><button type="button" class="pk-add" id="addKid">+ ربط ابن</button></div>
+        ${ks.length ? ks.map(k => kidCard(k, s)).join("") : `<div class="pk-first"><em>👨‍👩‍👧</em><b>ابدأ بربط حساب ابنك</b><small>بعد الربط ستتابع تسميعاته ونتائجه وحصصه وألعابه من هنا</small><button type="button" class="rv-go" id="addKid2">🔗 ربط ابن الآن</button></div>`}
+        ${pkOpen.length ? NL.head("باقات أبنائي") + pkList({ ...pkd, pks: pkOpen }, nmk) : ""}
+        ${NL.head("الحصص القادمة")}
+        ${lessons.length ? lessons.map(pc).join("") : empty(NL.ic.cal, "لا حصص قادمة", "ستظهر حصص أبنائك هنا فور جدولتها")}`;
+      uc.bind(pg); bindKids(pg, c, ks);
+      const go = (el, fn) => el && (el.onclick = fn);
+      go($("#goSub", pg), () => accountSheet(c)); go($("#addKid", pg), () => linkSheet(c, () => c.go(0))); go($("#addKid2", pg), () => linkSheet(c, () => c.go(0)));
+      pg.querySelectorAll("[data-url]").forEach(a => a.onclick = e => { e.preventDefault(); Portal.openExternal(a.dataset.url); });
+    } },
+
+    /* ---------------- أبنائي ---------------- */
+    { icon: "🎓", label: "أبنائي", render: async (pg, c) => { PTZ = TZ.of(c.me.country); window.__PTZ = PTZ;
+      const ks = await kids(c), s = await summary(c, ks), ids = ks.map(k => k.user_id);
+      const ln = ids.length ? await soft(c.sb.from("tl_links").select("student_id,teacher_id,status,created_at").in("student_id", ids).order("created_at", { ascending: false })) : [];
+      const tids = [...new Set(ln.map(x => x.teacher_id))], ts = tids.length ? await (async () => { const a = await soft(c.sb.from("tl_teachers").select("user_id,full_name,id_status,badge_tier").in("user_id", tids)); return a.length ? a : await soft(c.sb.from("tl_teachers").select("user_id,full_name").in("user_id", tids)); })() : [];
+      const tn = Object.fromEntries(ts.map(t => [t.user_id, t.full_name])), tbd = Object.fromEntries(ts.map(t => [t.user_id, t])), nmk = Object.fromEntries(ks.map(k => [k.user_id, k.full_name]));
+      const ST = { pending: ["بانتظار موافقة المعلم", "wait"], active: ["مقبول", "ok"], rejected: ["مرفوض", "no"] };
+      pg.innerHTML = `<div class="pk-sech"><h3 class="sec">🎓 أبنائي (${ks.length})</h3><button type="button" class="pk-add" id="addKid">+ ربط ابن</button></div>
+        ${ks.length ? ks.map(k => kidCard(k, s)).join("") : empty("👨‍👩‍👧", "لم تربط أي ابن بعد", "اضغط «ربط ابن» وأدخل بيانات حسابه")}
+        <h3 class="sec">📨 طلبات انضمام الأبناء للمعلمين</h3>
+        ${ln.length ? ln.map(l => { const [t, k] = ST[l.status] || [l.status, "no"]; return `<div class="ex"><div class="ex-ic">👨‍🏫</div><div class="ex-b"><b>${esc(nmk[l.student_id] || "")}</b><small>${T.nameBadge(tn[l.teacher_id] || "معلم", tbd[l.teacher_id], "sm")}</small></div><span class="pk-st ${k}">${t}</span></div>`; }).join("") : empty("📨", "لا طلبات انضمام", "عندما يطلب ابنك معلمًا ستظهر حالة الطلب هنا")}`;
+      bindKids(pg, c, ks); $("#addKid", pg).onclick = () => linkSheet(c, () => c.go(1));
+    } },
+
+    /* ---------------- المعلمون ---------------- */
+    { icon: "👨‍🏫", label: "المعلمون", render: async (pg, c) => { PTZ = TZ.of(c.me.country); window.__PTZ = PTZ;
+      const FLAGS = { "مصر": "🇪🇬", "السعودية": "🇸🇦", "الإمارات": "🇦🇪", "الكويت": "🇰🇼", "قطر": "🇶🇦", "البحرين": "🇧🇭", "عُمان": "🇴🇲", "الأردن": "🇯🇴", "فلسطين": "🇵🇸", "لبنان": "🇱🇧", "سوريا": "🇸🇾", "العراق": "🇮🇶", "اليمن": "🇾🇪", "ليبيا": "🇱🇾", "تونس": "🇹🇳", "الجزائر": "🇩🇿", "المغرب": "🇲🇦", "السودان": "🇸🇩", "موريتانيا": "🇲🇷", "تركيا": "🇹🇷", "بريطانيا": "🇬🇧", "ألمانيا": "🇩🇪", "فرنسا": "🇫🇷", "كندا": "🇨🇦", "أمريكا": "🇺🇸" };
+      const IC = {
+        cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4.8C3 4 3.6 3.4 4.4 3.4h7.4c.4 0 .8.2 1.1.5l7.6 7.6c.6.6.6 1.5 0 2.1l-6.2 6.2c-.6.6-1.5.6-2.1 0L3.5 13.3c-.3-.3-.5-.7-.5-1.1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/></svg>',
+        chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4h13c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H10l-4.2 3.6c-.4.3-.8.1-.8-.4V16h-.5C3.7 16 4 15.3 4 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12.2h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+      };
+      const DAYK = ["sat", "sun", "mon", "tue", "wed", "thu", "fri"];
+      /* ساعات المعلم وأيامه بتوقيت ولي الأمر (مع إظهار توقيت المعلم الأصلي) */
+      const tw = t => { try { const ttz = TZ.of(t.country), a = TZ.shift(t.hour_from, ttz, PTZ), b = TZ.shift(t.hour_to, ttz, PTZ); return { conv: !TZ.same(ttz, PTZ), f: a.hm, e: b.hm, o: TZ.city(t.country), days: (t.work_days || []).map(d => DAYK[((DAYK.indexOf(d) + a.day) % 7 + 7) % 7]) }; } catch (_) { return { conv: false, f: t.hour_from, e: t.hour_to, days: t.work_days || [] }; } };
+      const stars = r => { const n = Math.round(Number(r) || 0); return "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n)); };
+      const prem = t => ({ ruby: 2, gold: 1 })[t.badge_tier] || 0;
+      const row = (icon, text) => `<div class="tf-row"><i>${icon}</i><span>${text}</span></div>`;
+
+      /* لا يظهر لأولياء الأمور إلا المعلم المعتمدة مؤهلاته والذي اجتاز اختبارات تلاوة (مع بدائل إن لم تُفعَّل الأعمدة بعد) */
+      const C0 = "user_id,full_name,whatsapp,work_days,hour_from,hour_to,price,currency,country,rating,photo,cover";
+      let ts = [];
+      for (const [cols, gate] of [[C0 + ",id_status,badge_tier", true], [C0, true], [C0 + ",id_status,badge_tier", false], [C0, false]]) {
+        try { let qy = c.sb.from("tl_teachers").select(cols).eq("status", "approved"); if (gate) qy = qy.eq("cred_status", "approved").eq("assess_status", "passed"); ts = await q(qy.order("created_at", { ascending: false })); break; } catch (_) {}
+      }
+      /* الأعلى ظهورًا: الياقوتية ثم الذهبية ثم باقي المعلمين بحسب التقييم */
+      ts.sort((a, b) => prem(b) - prem(a) || Number(b.rating || 0) - Number(a.rating || 0));
+      let sec = c.tSec || "search", country = ""; c.tSec = null;
+      pg.innerHTML = '<nav class="hn two" id="tNav"></nav><div id="pSearch"></div><div id="pRate" hidden></div>';
+      const drawNav = () => { const tb = (k, ic, lb) => `<button type="button" class="${sec === k ? "on" : ""}" data-t="${k}"><i>${ic}</i><span>${lb}</span></button>`; $("#tNav").innerHTML = tb("search", "🔍", "المعلمون") + tb("rate", "⭐", "التقييم"); $("#tNav").querySelectorAll("[data-t]").forEach(b => b.onclick = () => show(b.dataset.t)); };
+
+      const cardHtml = t => {
+        const k = T.badgeTier(t), pm = k === "gold" || k === "ruby", W = tw(t), wa = T.wa(t.whatsapp);
+        const act = wa ? `<div class="tf-act"><button type="button" class="tf-btn gold wide" data-wa="https://wa.me/${esc(wa)}?text=${encodeURIComponent("السلام عليكم، وجدت ملفك في تطبيق تلاوة وأود الاستفسار عن الحصص لأبنائي.")}"><i>${IC.chat}</i>تواصل عبر واتساب</button></div>` : `<div class="tf-act"><span class="tf-state">لا يوجد رقم تواصل متاح</span></div>`;
+        return `<article class="tf-t${pm ? " prem-" + k : ""}">
+        <header class="tf-th${t.cover ? " has-cover" : ""}"${t.cover ? ` style="--cov:url('${esc(t.cover)}')"` : ""}>
+          <div class="tf-brandbar"><div class="tf-logo"><img src="assets/logo.png" alt=""></div><b>تلاوة</b><small>تعليم .. تربية .. بناء مستقبل أفضل</small></div>
+          <div class="tf-hrow">
+            <div class="tf-av">${t.photo ? `<img src="${esc(t.photo)}" alt="">` : esc(T.initials(t.full_name))}</div>
+            <div class="tf-mid">
+              <h3>${T.nameBadge(t.full_name, t, "md")}</h3>
+              <div class="tf-div"><u></u><s></s><u></u></div>
+              <div class="tf-stars" title="تقييم المعلم"><small>${Number(t.rating || 0).toFixed(2)}</small> ${stars(t.rating)}</div>
+            </div>
+          </div>
+          <svg class="tf-wave" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36V16C60 30 120 30 200 20S340 4 400 14V36Z" fill="#fbfcff"/><path d="M0 16C60 30 120 30 200 20S340 4 400 14" fill="none" stroke="#e9b949" stroke-width="3.5"/></svg>
+        </header>
+        <div class="tf-body">
+          <div class="tf-top">
+            ${t.country ? `<span class="tf-country"><em>${FLAGS[t.country] || "🌍"}</em>${esc(t.country)}</span>` : "<span></span>"}
+            ${k ? `<span class="prem-tag ${k}">${T.badge(k, "md")}${{ ruby: "معلم متميز جدًا", gold: "معلم مميز", blue: "هوية موثّقة" }[k]}</span>` : ""}
+          </div>
+          ${row(IC.cal, esc(T.dayNames(W.days) || "مرن"))}
+          ${row(IC.clock, W.conv ? `${esc(T.t12(W.f))} - ${esc(T.t12(W.e))} <small class="mut">بتوقيتك • (${esc(T.t12(t.hour_from))} - ${esc(T.t12(t.hour_to))} بتوقيت ${esc(W.o)})</small>` : `${esc(T.t12(t.hour_from))} - ${esc(T.t12(t.hour_to))}`)}
+          ${row(IC.tag, `${esc(t.price)} ${esc(T.curName(t.currency))} <small class="mut">/ الحصة</small>`)}
+          ${act}
+        </div></article>`;
+      };
+
+      const drawSearch = () => {
+        const box = $("#pSearch"); if (!ts.length) { box.innerHTML = '<div class="hs-empty"><em>🔍</em><b>لا معلمين حاليًا</b><small>سنخبرك عند انضمام معلمين جدد</small></div>'; return; }
+        const cnt = {}; ts.forEach(t => { if (t.country) cnt[t.country] = (cnt[t.country] || 0) + 1; });
+        const list = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+        box.innerHTML = `<div class="tf-hero"><span>معلمو تلاوة المعتمدون</span><b>اختر المعلم الأنسب لأبنائك</b></div>
+          <label class="pt-q"><i>${IC.search}</i><input id="q" type="search" placeholder="ابحث باسم المعلم أو الدولة…" autocomplete="off"></label>
+          ${list.length > 1 ? `<div class="pt-chips"><button type="button" class="on" data-c="">🌐 الكل <b>${ts.length}</b></button>${list.map(x => `<button type="button" data-c="${esc(x)}">${FLAGS[x] || "🌍"} ${esc(x)} <b>${cnt[x]}</b></button>`).join("")}</div>` : ""}
+          <div id="ls"></div>`;
+        const draw = () => {
+          const s = $("#q").value.trim().toLowerCase(), l = ts.filter(x => (!country || x.country === country) && (!s || (x.full_name + " " + (x.country || "")).toLowerCase().includes(s)));
+          $("#ls").innerHTML = l.length ? l.map(cardHtml).join("") : '<div class="hs-empty"><em>🔎</em><b>لا يوجد معلمون مطابقون لبحثك</b><small>جرّب كلمة أخرى أو اختر «الكل»</small></div>';
+          $("#ls").querySelectorAll("[data-wa]").forEach(a => a.onclick = e => { e.preventDefault(); Portal.openExternal(a.dataset.wa); });
+        };
+        $("#q").oninput = draw;
+        box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { country = b.dataset.c; box.querySelectorAll("[data-c]").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+        draw();
+      };
+      const show = async s => {
+        sec = s; drawNav();
+        [["search", "#pSearch"], ["rate", "#pRate"]].forEach(([k, id]) => $(id).hidden = k !== s);
+        if (s === "rate") { try { const ids = (await kids(c)).map(k => k.user_id), ln = ids.length ? await soft(c.sb.from("tl_links").select("teacher_id").in("student_id", ids).eq("status", "active")) : [], tids = new Set(ln.map(x => x.teacher_id)); await TeacherRating.mount($("#pRate"), c, ts.filter(x => tids.has(x.user_id))); } catch (e) { $("#pRate").innerHTML = '<div class="hs-empty"><em>⭐</em><b>تعذّر تحميل التقييم</b><small>حاول مرة أخرى</small></div>'; } }
+      };
+      drawSearch(); show(sec);
+    } },
+    /* ---------------- التطوير: رسائل الفخر + الشهادات ---------------- */
+    { icon: "🏆", label: "التطوير", render: async (pg, c) => { PTZ = TZ.of(c.me.country); window.__PTZ = PTZ;
+      const ks = await kids(c), ids = ks.map(k => k.user_id), pre = c.prideFor; c.prideFor = null;
+      const [prides, certs] = await Promise.all([
+        soft(c.sb.from("tl_pride_messages").select("*").eq("parent_id", c.uid).order("created_at", { ascending: false }).limit(20)),
+        ids.length ? soft(c.sb.from("tl_certificates").select("*").in("student_id", ids).order("created_at", { ascending: false }).limit(20)) : []
+      ]);
+      const BADGES = ["❤️ رسالة محبة", "🌷 رسالة شكر", "🌟 وسام الفخر", "👑 بطل القرآن", "💎 حافظ متميز", "❤️ فخر العائلة"];
+      pg.innerHTML = `${GR.banners()}
+        <div class="rq" id="pform"><h3 class="sec" style="margin-top:0">💌 إرسال رسالة فخر لابنك</h3>
+          ${ks.length ? `<label class="f">الطالب</label><select id="ps">${ks.map(k => `<option value="${k.user_id}"${k.user_id === pre ? " selected" : ""}>${esc(k.full_name)}</option>`).join("")}</select>
+            <label class="f">الوسام</label><select id="pb">${BADGES.map(b => `<option>${b}</option>`).join("")}</select>
+            <label class="f">التوقيع</label><select id="pt"><option>أبوك</option><option>أمك</option><option value="${esc(c.me.full_name)}">باسمي</option></select>
+            <label class="f">نص الرسالة</label><textarea id="pm" rows="3" maxlength="600" placeholder="اكتب كلمات تشجيعية تبقى ذكرى جميلة لابنك…"></textarea>
+            <p class="mut" style="margin:8px 2px">هكذا ستظهر لابنك</p><div id="mLive"></div><div class="rv-msg" id="pe"></div><button type="button" class="rv-go" id="pgo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-inline-end:6px" aria-hidden="true"><path d="M2.2 12.3C4.3 8.1 7.9 5.8 12 5.8s7.7 2.3 9.8 6.5c-2.1 4.2-5.7 6.5-9.8 6.5s-7.7-2.3-9.8-6.5z"/><circle cx="12" cy="12.3" r="3.2"/></svg>معاينة الرسالة قبل الدفع</button>`
+            : '<p class="lead">اربط ابنًا أولًا لإرسال رسالة فخر له.</p>'}</div>
+        <h3 class="sec">💌 الرسائل المرسلة (${prides.length})</h3>
+        ${prides.length ? prides.map(x => `<div class="pride-card"><h4><span>${esc(x.badge)} — ${esc(x.title)}</span><span class="tag">${esc(x.student_name)}</span></h4><p>${esc(x.message)}</p><p class="mut" style="margin-top:6px">📅 ${fdate(x.created_at)}</p></div>`).join("") : empty("💌", "لم ترسل رسائل فخر بعد")}
+        <h3 class="sec" id="pcerts">📜 شهادات أبنائك (${certs.length})</h3>
+        ${certs.length ? certs.map(x => `<div class="cert-card"><h4>شهادة شكر وتقدير</h4><div class="cert-name">${esc(x.student_name)}</div><p><b>${esc(x.title)}</b></p>${x.reason ? `<p class="mut">${esc(x.reason)}</p>` : ""}<p class="mut" style="margin-top:8px">✍️ المعلم: ${esc(x.teacher_name)} • 📅 ${fdate(x.created_at)} • #${esc(x.cert_code)}</p></div>`).join("") : empty("📜", "لا شهادات بعد", "تظهر شهادات التقدير التي يصدرها معلمو أبنائك هنا")}`;
+      pg.querySelectorAll(".gr-card[data-go]").forEach(b => b.onclick = () => { const el = pg.querySelector(b.dataset.go); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      Cert.hydrate(pg, certs); Cert.hydrateMsgs(pg, prides);
+      const pgo = $("#pgo", pg); if (!pgo) return;
+      const msgData = () => ({ badge: $("#pb").value, title: $("#pt").value.trim(), message: $("#pm").value.trim(), parent_name: c.me.full_name, student_name: $("#ps").selectedOptions[0].text });
+      const live = () => $("#mLive").innerHTML = Cert.msg(msgData()); live(); ["ps", "pb", "pt", "pm"].forEach(id => $("#" + id).addEventListener("input", live));
+      pgo.onclick = () => {
+        const er = $("#pe"); er.className = "rv-msg"; er.textContent = "";
+        if (!$("#pt").value.trim() || $("#pm").value.trim().length < 3) { er.className = "rv-msg bad"; er.textContent = "اكتب نص الرسالة"; return; }
+        const data = { kind: "pride", student_id: $("#ps").value, badge: $("#pb").value, title: $("#pt").value.trim(), message: $("#pm").value.trim() };
+        Portal.preview({ html: Cert.msg(msgData(), true) }, e => payKashier(c, data, e));
+      };
+    } },
+
+    /* ---------------- جدول الأبناء ---------------- */
+    { icon: "📅", label: "الجدول", render: async (pg, c) => { PTZ = TZ.of(c.me.country); window.__PTZ = PTZ;
+      const ks = await kids(c), nmk = Object.fromEntries(ks.map(k => [k.user_id, k.full_name]));
+      if (!ks.length) { pg.innerHTML = empty("👨‍👩‍👧", "لم تربط أي ابن بعد", "اربط حساب ابنك من تبويب «أبناؤك» ليظهر جدوله هنا"); return; }
+      let sec = c.pSec || "cal", kid = c.pKid || ""; c.pSec = null;
+      pg.innerHTML = '<nav class="hn" id="pNav"></nav><div class="pkg-kids" id="pKids"></div><div id="pBox"></div>';
+      const box = pg.querySelector("#pBox"), nav = pg.querySelector("#pNav"), kb = pg.querySelector("#pKids");
+      const draw = async () => {
+        const tb = (k, ic, lb) => `<button type="button" class="${sec === k ? "on" : ""}" data-s="${k}"><i>${ic}</i><span>${lb}</span></button>`;
+        nav.innerHTML = tb("cal", "🗓️", "التقويم") + tb("pk", "📦", "الباقات");
+        nav.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sec = b.dataset.s; draw(); });
+        kb.innerHTML = ks.length > 1 ? `<button type="button" class="${kid ? "" : "on"}" data-kid="">الكل</button>` + ks.map(k => `<button type="button" class="${kid === k.user_id ? "on" : ""}" data-kid="${esc(k.user_id)}">${esc(String(k.full_name || "").split(/\s+/)[0])}</button>`).join("") : "";
+        kb.querySelectorAll("[data-kid]").forEach(b => b.onclick = () => { kid = c.pKid = b.dataset.kid; draw(); });
+        const ids = kid ? [kid] : ks.map(k => k.user_id);
+        if (sec === "cal") await calView(box, c, ids, nmk);
+        else { const d = await loadPk(c, ids); box.innerHTML = d.pks.length ? pkList(d, nmk) : empty("📦", "لا باقات بعد", "تظهر هنا باقات الحصص التي ينشئها معلم ابنك مع تقدّمها"); }
+      };
+      await draw();
+    } },
+
+    /* ---------------- الدردشة ---------------- */
+    { icon: "💬", label: "الدردشة", isChat: true, render: (pg, c) => chat(pg, c) }
+  ] });
+})();
+</script><script src="tl-ui.js"></script></body></html>

@@ -1,0 +1,9 @@
+{
+  "appId": "com.tilawah.parent",
+  "appName": "تلاوة ولي الأمر",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_parent", "iconColor": "#204287" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

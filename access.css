@@ -1,0 +1,15 @@
+.ax{min-height:100vh;display:grid;place-items:center;padding:20px}
+.ax-box{width:100%;max-width:420px;background:#fff;border-radius:26px;padding:26px 20px;text-align:center;box-shadow:0 14px 40px rgba(20,40,90,.16)}
+.ax-logo{display:block;margin:0 auto;width:72px;height:72px;object-fit:contain}
+.ax-box h1{font:800 1.3rem Cairo,Tajawal,sans-serif;color:#182a6b;margin:8px 0}
+.ax-box p{color:#51607a;line-height:1.8}
+.ax-box ol{text-align:right;color:#263556;line-height:2;padding-inline-start:22px}
+.ax-box input[type=date]{width:100%;font:inherit;font-size:1.1rem;padding:12px;border:2px solid #d8dff0;border-radius:14px}
+.ax-main{width:100%;border:0;border-radius:14px;padding:13px;margin-top:8px;font:800 1rem Tajawal,sans-serif;background:linear-gradient(135deg,#ffd873,#eaa91f);color:#3a2800;cursor:pointer}
+.ax-out{border:0;background:none;color:#667;text-decoration:underline;margin-top:14px;font:inherit;cursor:pointer}
+.ax-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ax-plans button{border:2px solid #dbe2ef;border-radius:16px;background:#fff;padding:12px 4px;font:700 .85rem Tajawal,sans-serif;color:#182a6b;cursor:pointer}
+.ax-plans span{display:block;font-size:1.4rem;font-weight:800;margin-top:4px}
+.ax-msg{font-size:.88rem;min-height:1.2em;margin:8px 0 0}
+.ax-bar{margin:10px 12px;padding:10px 14px;border-radius:16px;background:#fff7dc;border:1px solid #f0d58a;color:#5a4200;font-weight:700;font-size:.9rem}
+.ax-bar summary{cursor:pointer}

@@ -1,0 +1,29 @@
+/* ===== الاشتراك والدفع والمعاينة المحمية (مأخوذة من بوابات الموقع) ===== */
+.sub-lock{max-width:740px;margin:18px auto;background:#fff;border-radius:28px;padding:28px 22px;box-shadow:0 22px 60px rgba(6,28,66,.16);border:2px solid rgba(217,160,42,.35);text-align:center}
+.sub-lock .lock-ic{width:70px;height:70px;margin:0 auto 12px;border-radius:22px;display:grid;place-items:center;font-size:2rem;background:linear-gradient(135deg,#fff7db,#fde68a);box-shadow:0 8px 22px rgba(217,160,42,.28)}
+.sub-lock h1{color:var(--blue);font-size:1.45rem;margin-bottom:6px}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 10px}
+.plan-card{position:relative;border:2px solid #dbe2ef;border-radius:22px;padding:18px 14px;background:linear-gradient(180deg,#fff,#f8fbff);text-align:center;transition:.25s;display:flex;flex-direction:column;gap:6px}
+.plan-card.best{border-color:var(--gold);background:linear-gradient(180deg,#fffdf5,#fff7dc);box-shadow:0 12px 30px rgba(217,160,42,.2)}
+.plan-card .pbadge{position:absolute;top:-11px;inset-inline:0;margin:auto;width:fit-content;padding:2px 12px;border-radius:99px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2600;font-size:.74rem;font-weight:800}
+.plan-card h3{color:var(--blue);font-size:1.05rem;margin:4px 0 0}
+.plan-price{font-family:Cairo,sans-serif;font-size:1.8rem;font-weight:800;color:var(--ink);line-height:1.2}
+.plan-price small{font-size:.82rem;color:var(--mute);font-weight:700}
+.plan-card p{font-size:.84rem;color:var(--mute);flex:1}
+
+.pv{position:fixed;inset:0;z-index:99;background:#071a36;overflow:auto;padding:24px 16px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pv-box{max-width:420px;margin:auto}
+.pv-card{position:relative;overflow:hidden;background:#fffaf0;border:6px double #d9a02a;border-radius:14px;padding:30px 18px;text-align:center;color:#222;pointer-events:none;overflow-wrap:anywhere}
+.pv-card h2{margin:0 0 10px;color:#0a367a}.pv-card .who{font-size:1.5rem;font-weight:800;color:#8a6100;margin:8px 0}
+.pv-wm{position:absolute;inset:-40%;display:flex;flex-wrap:wrap;gap:26px 30px;align-content:center;justify-content:center;transform:rotate(-28deg);font-weight:800;color:#c0182b;opacity:.22;white-space:nowrap}
+.pv.hide .pv-card{filter:brightness(0)}
+.pv .btn{width:100%;margin-top:10px}.pv .btn.line{color:#fff}.pv p.n{color:#dbe6ff;text-align:center;font-size:.85rem}
+@media print{.pv{display:none}}
+.plans-grid{grid-template-columns:1fr}
+.plan-card .btn{width:100%}
+.sub-lock{margin:14px 12px}
+.pv{padding:20px 14px;z-index:9999}
+.sb-ban{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#fff7db,#fde9a6);border:1.5px solid #e0a82e;color:#4a3300;text-align:right;width:100%;font:inherit;cursor:pointer}
+.sb-ban em{font-style:normal;font-size:1.6rem}.sb-ban b{display:block}.sb-ban small{opacity:.8}.sb-ban i{margin-inline-start:auto;font-style:normal;font-size:1.4rem}
+.sb-ok{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:18px;background:#ecfdf3;border:1.5px solid #a6e3bf;color:#05603a}
+.sb-ok em{font-style:normal;font-size:1.5rem}.sb-ok b{display:block}.sb-ok small{opacity:.85}
